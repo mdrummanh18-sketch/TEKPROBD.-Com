@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TEK PRO BD - Ultimate Earning Universe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Hind+Siliguri:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --primary: #3b82f6; --secondary: #8b5cf6; --dark-bg: #050810; --card-bg: rgba(17, 24, 39, 0.95); }
+        body { font-family: 'Hind Siliguri', sans-serif; background-color: var(--dark-bg); color: #e5e7eb; overflow-x: hidden; }
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+        .glass { background: var(--card-bg); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .page-section { display: none; min-height: 100vh; padding-bottom: 100px; }
+        .active-section { display: block; animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        
+        #wheel-canvas { border-radius: 50%; border: 10px solid #1e293b; box-shadow: 0 0 30px rgba(59, 130, 246, 0.5); }
+        .wheel-pointer { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); z-index: 20; color: #ef4444; font-size: 35px; text-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        #admin-notice { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; width: 90%; max-width: 400px; border-left: 5px solid #3b82f6; }
+        .nav-item.active { color: #3b82f6; text-shadow: 0 0 15px #3b82f6; }
+    </style>
+</head>
+<body>
+
+    <div id="splash" class="fixed inset-0 z-[200] bg-[#050810] flex flex-col items-center justify-center">
+        <img src="https://i.postimg.cc/MKSCbjpv/unnamed-(3).jpg" class="w-32 h-32 rounded-full border-4 border-blue-600 animate-pulse mb-4 shadow-[0_0_50px_rgba(59,130,246,0.4)]">
+        <h1 class="orbitron text-white text-2xl font-bold tracking-widest">TEK PRO BD</h1>
+        <div class="mt-4 w-48 h-1 bg-gray-800 rounded-full overflow-hidden">
+            <div class="h-full bg-blue-600 animate-[loading_2s_ease-in-out]"></div>
+        </div>
+    </div>
+    <style> @keyframes loading { from { width: 0%; } to { width: 100%; } } </style>
+
+    <div id="admin-notice" class="hidden glass p-5 rounded-2xl shadow-2xl animate-bounce">
+        <p id="notice-text" class="text-sm font-bold text-center text-white"></p>
+    </div>
+
+    <div id="auth-container" class="min-h-screen p-8 flex flex-col justify-center">
+        <div id="signup-page" class="space-y-5">
+            <div class="text-center mb-8">
+                <img src="https://i.postimg.cc/MKSCbjpv/unnamed-(3).jpg" class="w-20 h-20 mx-auto rounded-full mb-4">
+                <h2 class="text-3xl font-bold orbitron text-blue-500">Create Account</h2>
+            </div>
+            <input type="text" id="reg-name" placeholder="আপনার নাম" class="w-full glass p-4 rounded-2xl outline-none focus:border-blue-500">
+            <input type="number" id="reg-phone" placeholder="মোবাইল নম্বর" class="w-full glass p-4 rounded-2xl outline-none focus:border-blue-500">
+            <input type="password" id="reg-pass" placeholder="পাসওয়ার্ড" class="w-full glass p-4 rounded-2xl outline-none focus:border-blue-500">
+            <input type="text" id="reg-ref" placeholder="রেফার কোড (যদি থাকে)" class="w-full glass p-4 rounded-2xl outline-none focus:border-blue-500">
+            <button onclick="registerUser()" class="w-full bg-blue-600 p-4 rounded-2xl font-bold text-lg shadow-lg">SIGN UP</button>
+            <p class="text-center text-gray-400">ইতিমধ্যে একাউন্ট আছে? <span onclick="toggleAuth()" class="text-blue-500 font-bold cursor-pointer">লগইন করুন</span></p>
+        </div>
+
+        <div id="login-page" class="hidden space-y-5">
+            <div class="text-center mb-8">
+                <img src="https://i.postimg.cc/MKSCbjpv/unnamed-(3).jpg" class="w-20 h-20 mx-auto rounded-full mb-4">
+                <h2 class="text-3xl font-bold orbitron text-blue-500">Welcome Back</h2>
+            </div>
+            <input type="number" id="log-phone" placeholder="মোবাইল নম্বর" class="w-full glass p-4 rounded-2xl outline-none focus:border-blue-500">
+            <input type="password" id="log-pass" placeholder="পাসওয়ার্ড" class="w-full glass p-4 rounded-2xl outline-none focus:border-blue-500">
+            <button onclick="loginUser()" class="w-full bg-blue-600 p-4 rounded-2xl font-bold text-lg shadow-lg">LOGIN</button>
+            <p class="text-center text-gray-400">একাউন্ট নেই? <span onclick="toggleAuth()" class="text-blue-500 font-bold cursor-pointer">সাইন আপ করুন</span></p>
+        </div>
+    </div>
+
+    <div id="app-main" class="hidden">
+        <nav class="sticky top-0 z-50 glass p-5 flex justify-between items-center rounded-b-[35px]">
+            <div class="flex items-center gap-3">
+                <img id="user-avatar-mini" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="w-12 h-12 rounded-full border-2 border-blue-500 object-cover shadow-lg shadow-blue-500/20">
+                <div>
+                    <h4 id="display-name" class="text-sm font-bold">User Name</h4>
+                    <p id="display-uid" class="text-[10px] text-blue-400 orbitron">UID: 000000</p>
+                </div>
+            </div>
+            <div class="bg-blue-600/20 px-5 py-2 rounded-2xl border border-blue-500/30 flex items-center gap-2">
+                <i class="fas fa-coins text-yellow-400"></i>
+                <span id="balance-val" class="orbitron font-bold text-blue-400">0</span>
+            </div>
+        </nav>
+
+        <main class="p-5">
+            <section id="home-sec" class="page-section active-section">
+                <div class="relative w-full h-48 rounded-[35px] overflow-hidden mb-8 glass border-blue-500/20">
+                    <img src="https://img.freepik.com/free-vector/digital-money-transfer-technology-background_1017-17454.jpg" class="w-full h-full object-cover opacity-30">
+                    <div class="absolute inset-0 p-8 flex flex-col justify-center">
+                        <h2 class="text-3xl font-bold text-white mb-1">ধামাকা অফার!</h2>
+                        <p class="text-blue-400 font-bold">প্রতি রেফারে পাচ্ছেন ৫ টাকা বোনাস।</p>
+                        <div class="mt-5 flex items-center gap-3 bg-black/50 w-max px-4 py-2 rounded-xl border border-white/10">
+                            <span class="text-xs text-gray-300">Ref Code:</span>
+                            <span id="my-ref-code" class="text-sm font-bold text-yellow-500">---</span>
+                            <button onclick="copyRef()" class="text-xs bg-blue-600 px-2 py-1 rounded">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-5">
+                    <div onclick="showPage('check-sec')" class="glass p-8 rounded-[30px] flex flex-col items-center gap-4 border-b-4 border-yellow-500 hover:scale-105 transition">
+                        <i class="fas fa-calendar-check text-4xl text-yellow-500"></i>
+                        <span class="font-bold">Daily Check</span>
+                    </div>
+                    <div onclick="showPage('spin-sec')" class="glass p-8 rounded-[30px] flex flex-col items-center gap-4 border-b-4 border-purple-500 hover:scale-105 transition">
+                        <i class="fas fa-dharmachakra text-4xl text-purple-500"></i>
+                        <span class="font-bold">Premium Spin</span>
+                    </div>
+                    <div onclick="showPage('task-sec')" class="glass p-8 rounded-[30px] flex flex-col items-center gap-4 border-b-4 border-red-500 hover:scale-105 transition col-span-2">
+                        <i class="fas fa-tasks text-4xl text-red-500"></i>
+                        <span class="font-bold text-lg">Task Complete</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="check-sec" class="page-section">
+                <button onclick="showPage('home-sec')" class="mb-6 text-blue-500 font-bold"><i class="fas fa-arrow-left"></i> Back</button>
+                <div class="glass p-8 rounded-[35px] text-center">
+                    <h3 class="text-xl font-bold mb-6">Work Status</h3>
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-2 mb-8"></div>
+                    <button id="claim-btn" onclick="claimDaily()" class="w-full bg-green-600 p-5 rounded-2xl font-bold shadow-lg shadow-green-900/30">CLAIM 1 TK BONUS</button>
+                </div>
+            </section>
+
+            <section id="spin-sec" class="page-section">
+                <button onclick="showPage('home-sec')" class="mb-6 text-blue-500 font-bold"><i class="fas fa-arrow-left"></i> Back</button>
+                <div class="flex flex-col items-center">
+                    <div class="glass p-3 rounded-xl mb-8 border border-orange-500/30">
+                        <p class="text-xs text-orange-400 font-bold"><i class="fas fa-info-circle"></i> প্রতি স্পিনে ১৫ কয়েন কাটা হবে</p>
+                    </div>
+                    <div class="relative">
+                        <div class="wheel-pointer"><i class="fas fa-caret-down"></i></div>
+                        <canvas id="wheel-canvas" width="320" height="320"></canvas>
+                    </div>
+                    <button id="spin-start-btn" onclick="startSpin()" class="mt-12 bg-gradient-to-r from-blue-600 to-purple-600 px-16 py-5 rounded-full font-bold shadow-2xl orbitron tracking-widest text-lg">START SPIN</button>
+                </div>
+            </section>
+
+            <section id="task-sec" class="page-section">
+                <button onclick="showPage('home-sec')" class="mb-6 text-blue-500 font-bold"><i class="fas fa-arrow-left"></i> Back</button>
+                <div class="glass p-8 rounded-[35px] space-y-6">
+                    <div class="bg-blue-500/5 p-6 rounded-2xl border border-blue-500/20">
+                        <p class="text-sm leading-7 text-gray-200 text-center">
+                            নিচে দেওয়া লিংকে ক্লিক করে রেজিস্ট্রেশন করে একটি স্ক্রিনশট নিন ইউআইডিসহ এবং ইউআইডি কপি করুন। এভাবে যত ইচ্ছা তত একাউন্ট করুন, স্ক্রিনশট তুলুন এবং ইউআইডি কপি করে একটি লিস্ট তৈরি করুন। প্রতি একাউন্টের জন্য পাচ্ছেন ৩ কয়েন!
+                        </p>
+                    </div>
+                    <button onclick="window.open('https://dkwin9.com/#/register?invitationCode=55761163536')" class="w-full bg-blue-600 p-5 rounded-2xl font-bold shadow-lg">REGISTRATION LINK</button>
+                    <button onclick="window.open('https://t.me/RAKIBIWNER')" class="w-full bg-white text-black p-5 rounded-2xl font-bold shadow-lg">SUBMIT PROOF (TELEGRAM)</button>
+                </div>
+            </section>
+
+            <section id="wallet-sec" class="page-section">
+                <h2 class="text-3xl font-bold mb-8 orbitron text-blue-500">Withdraw</h2>
+                <div class="glass p-8 rounded-[35px] mb-8 border border-blue-500/20">
+                    <p class="text-center text-orange-500 font-bold text-lg mb-6">Minimum Withdraw: 250 Coins = 250 TK</p>
+                    <div class="flex gap-4">
+                        <div onclick="selectMethod('bKash')" class="flex-1 glass p-6 rounded-3xl border-2 border-transparent hover:border-pink-500 cursor-pointer flex flex-col items-center gap-3 transition">
+                            <img src="https://freelogopng.com/images/all_img/1656234782bkash-app-logo.png" class="w-14 h-14 rounded-2xl">
+                            <span class="font-bold">bKash</span>
+                        </div>
+                        <div onclick="selectMethod('Nagad')" class="flex-1 glass p-6 rounded-3xl border-2 border-transparent hover:border-orange-500 cursor-pointer flex flex-col items-center gap-3 transition">
+                            <img src="https://freelogopng.com/images/all_img/1679998810Nagad-Logo-PNG.png" class="w-14 h-14 rounded-2xl">
+                            <span class="font-bold">Nagad</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="withdraw-form" class="hidden glass p-8 rounded-[35px] space-y-5 animate-slideUp">
+                    <h3 id="selected-method-title" class="font-bold text-blue-500 text-xl">Withdraw Method</h3>
+                    <input type="number" id="wd-number" placeholder="মোবাইল নম্বর লিখুন" class="w-full bg-black/40 p-5 rounded-2xl outline-none border border-white/5 focus:border-blue-500">
+                    <input type="number" id="wd-amount" placeholder="পরিমাণ লিখুন" class="w-full bg-black/40 p-5 rounded-2xl outline-none border border-white/5 focus:border-blue-500">
+                    <button onclick="processWithdraw()" class="w-full bg-blue-600 p-5 rounded-2xl font-bold text-lg">SUBMIT REQUEST</button>
+                </div>
+            </section>
+
+            <section id="profile-sec" class="page-section">
+                <div class="flex flex-col items-center mb-10">
+                    <div class="relative">
+                        <img id="profile-img" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="w-40 h-40 rounded-full border-4 border-blue-600 object-cover shadow-2xl" onclick="document.getElementById('imgInput').click()">
+                        <div class="absolute bottom-2 right-2 bg-blue-600 p-3 rounded-full shadow-lg cursor-pointer"><i class="fas fa-camera"></i></div>
+                        <input type="file" id="imgInput" class="hidden" accept="image/*" onchange="updateProfilePic(event)">
+                    </div>
+                    <h2 id="p-name" class="text-2xl font-bold mt-5">User Name</h2>
+                    <p id="p-uid" class="text-blue-500 orbitron font-bold">UID: 000000</p>
+                </div>
+
+                <div class="glass p-8 rounded-[35px] space-y-5 mb-8">
+                    <div class="flex justify-between items-center py-2 border-b border-white/5">
+                        <span class="text-gray-400">মোবাইল:</span>
+                        <span id="p-phone" class="font-bold text-gray-200">017XXXXXXXX</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-white/5">
+                        <span class="text-gray-400">পাসওয়ার্ড:</span>
+                        <span id="p-pass" class="font-bold text-gray-200">******</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-white/5">
+                        <span class="text-gray-400">মোট স্পিন:</span>
+                        <span id="p-spin-count" class="font-bold text-purple-400">0</span>
+                    </div>
+                </div>
+
+                <button onclick="logout()" class="w-full glass p-5 rounded-2xl text-red-500 font-bold flex items-center justify-center gap-3 border-red-500/20">
+                    <i class="fas fa-power-off"></i> LOGOUT
+                </button>
+                <button onclick="showAdminPrompt()" class="w-full mt-10 p-2 text-[10px] text-gray-800 uppercase tracking-tighter">Admin Dashboard</button>
+            </section>
+
+            <section id="admin-sec" class="page-section">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold orbitron text-blue-500">Admin Panel</h2>
+                    <button onclick="showPage('profile-sec')" class="bg-red-600 px-4 py-2 rounded-xl text-xs font-bold">EXIT</button>
+                </div>
+
+                <div class="glass p-6 rounded-[30px] mb-8 border-l-4 border-orange-500">
+                    <h3 class="font-bold mb-4 flex items-center gap-2"><i class="fas fa-envelope-open-text text-orange-500"></i> Withdraw Requests</h3>
+                    <div id="admin-withdraw-list" class="space-y-3 max-h-80 overflow-y-auto pr-2">
+                        <p class="text-gray-500 text-xs text-center py-4">No pending requests</p>
+                    </div>
+                </div>
+
+                <div class="glass p-6 rounded-[30px] mb-8 border-l-4 border-blue-500">
+                    <h3 class="font-bold mb-4">Users Database</h3>
+                    <div id="admin-user-list" class="space-y-3 max-h-80 overflow-y-auto pr-2"></div>
+                </div>
+
+                <div class="glass p-6 rounded-[30px] mb-8 space-y-4">
+                    <h3 class="font-bold">Balance Adjustment</h3>
+                    <input type="number" id="adm-uid" placeholder="User UID" class="w-full bg-black/40 p-4 rounded-xl outline-none text-sm">
+                    <input type="number" id="adm-amount" placeholder="Amount" class="w-full bg-black/40 p-4 rounded-xl outline-none text-sm">
+                    <div class="flex gap-3">
+                        <button onclick="modBalance('plus')" class="flex-1 bg-green-600 p-4 rounded-xl font-bold"><i class="fas fa-plus"></i> ADD</button>
+                        <button onclick="modBalance('minus')" class="flex-1 bg-red-600 p-4 rounded-xl font-bold"><i class="fas fa-minus"></i> CUT</button>
+                    </div>
+                </div>
+
+                <div class="glass p-6 rounded-[30px] space-y-4">
+                    <h3 class="font-bold">Global Message</h3>
+                    <textarea id="adm-msg" class="w-full bg-black/40 p-4 rounded-xl outline-none text-sm h-24" placeholder="বার্তা লিখুন..."></textarea>
+                    <button onclick="sendNotice()" class="w-full bg-blue-600 p-4 rounded-xl font-bold">SEND TO ALL USERS</button>
+                </div>
+            </section>
+        </main>
+
+        <nav class="fixed bottom-0 left-0 right-0 glass h-22 flex justify-around items-center px-6 rounded-t-[45px] z-[100] border-t border-white/10 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+            <button onclick="showPage('home-sec')" class="nav-item flex flex-col items-center gap-1 transition-all">
+                <i class="fas fa-home text-xl"></i><span class="text-[10px] font-bold uppercase">Home</span>
+            </button>
+            <button onclick="showPage('wallet-sec')" class="nav-item flex flex-col items-center gap-1 transition-all">
+                <i class="fas fa-wallet text-xl"></i><span class="text-[10px] font-bold uppercase">Wallet</span>
+            </button>
+            <button onclick="showPage('profile-sec')" class="nav-item flex flex-col items-center gap-1 transition-all">
+                <i class="fas fa-user-circle text-xl"></i><span class="text-[10px] font-bold uppercase">Profile</span>
+            </button>
+            <button onclick="window.open('https://t.me/TEKPROBDCOM')" class="nav-item flex flex-col items-center gap-1 text-blue-400">
+                <i class="fas fa-headset text-xl"></i><span class="text-[10px] font-bold uppercase">Support</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // --- Core Database ---
+        let users = JSON.parse(localStorage.getItem('tpb_users_v2')) || [];
+        let withdrawRequests = JSON.parse(localStorage.getItem('tpb_withdraws_v2')) || [];
+        let currentUser = null;
+        const wheelValues = [5, 7, 8, 10, 15, 20, 24, 0];
+        let selectedWithdrawMethod = '';
+
+        // --- Auth Functions ---
+        setTimeout(() => { document.getElementById('splash').style.display = 'none'; }, 3000);
+
+        function toggleAuth() {
+            document.getElementById('signup-page').classList.toggle('hidden');
+            document.getElementById('login-page').classList.toggle('hidden');
+        }
+
+        function registerUser() {
+            const name = document.getElementById('reg-name').value;
+            const phone = document.getElementById('reg-phone').value;
+            const pass = document.getElementById('reg-pass').value;
+            const ref = document.getElementById('reg-ref').value;
+
+            if(!name || !phone || !pass) return alert("দয়া করে সব তথ্য পূরণ করুন!");
+            if(users.find(u => u.phone === phone)) return alert("এই নম্বরে ইতিমধ্যে একাউন্ট আছে!");
+
+            const newUser = {
+                uid: Math.floor(100000 + Math.random() * 900000),
+                name, phone, pass, balance: 0,
+                refCode: "TPB" + Math.floor(1000 + Math.random() * 9000),
+                spinCount: 0, dailyChecks: [],
+                avatar: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png',
+                isBlocked: false
+            };
+
+            if(ref) {
+                let owner = users.find(u => u.refCode === ref);
+                if(owner) owner.balance += 5;
+            }
+
+            users.push(newUser);
+            saveData();
+            alert("সফলভাবে একাউন্ট তৈরি হয়েছে! এখন লগইন করুন।");
+            toggleAuth();
+        }
+
+        function loginUser() {
+            const phone = document.getElementById('log-phone').value;
+            const pass = document.getElementById('log-pass').value;
+            const user = users.find(u => u.phone === phone && u.pass === pass);
+
+            if(user) {
+                if(user.isBlocked) return alert("আপনার আইডি ব্লক করা হয়েছে! এডমিনের সাথে যোগাযোগ করুন।");
+                currentUser = user;
+                initUserUI();
+                document.getElementById('auth-container').classList.add('hidden');
+                document.getElementById('app-main').classList.remove('hidden');
+            } else { alert("ভুল ফোন নম্বর বা পাসওয়ার্ড!"); }
+        }
+
+        function initUserUI() {
+            document.getElementById('display-name').innerText = currentUser.name;
+            document.getElementById('display-uid').innerText = "UID: " + currentUser.uid;
+            document.getElementById('balance-val').innerText = currentUser.balance;
+            document.getElementById('my-ref-code').innerText = currentUser.refCode;
+            document.getElementById('p-name').innerText = currentUser.name;
+            document.getElementById('p-uid').innerText = "UID: " + currentUser.uid;
+            document.getElementById('p-phone').innerText = currentUser.phone;
+            document.getElementById('p-pass').innerText = currentUser.pass;
+            document.getElementById('p-spin-count').innerText = currentUser.spinCount;
+            document.getElementById('profile-img').src = currentUser.avatar;
+            document.getElementById('user-avatar-mini').src = currentUser.avatar;
+            renderCalendar();
+        }
+
+        // --- Navigation ---
+        function showPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active-section'));
+            document.getElementById(pageId).classList.add('active-section');
+            document.querySelectorAll('.nav-item').forEach((item, i) => {
+                item.classList.remove('active');
+                if((pageId==='home-sec' && i===0) || (pageId==='wallet-sec' && i===1) || (pageId==='profile-sec' && i===2)) item.classList.add('active');
+            });
+            if(pageId === 'admin-sec') {
+                renderAdminUsers();
+                renderWithdrawRequests();
+            }
+        }
+
+        // --- Daily Check ---
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+            for(let i=1; i<=30; i++) {
+                const day = document.createElement('div');
+                day.className = `p-2 text-[10px] rounded-lg border font-bold ${currentUser.dailyChecks.includes(i) ? 'bg-green-600 border-none' : 'glass border-white/5'}`;
+                day.innerText = i;
+                grid.appendChild(day);
+            }
+        }
+
+        function claimDaily() {
+            const today = new Date().getDate();
+            if(currentUser.dailyChecks.includes(today)) return alert("আজকের বোনাস ইতিমধ্যে নেওয়া হয়েছে!");
+            currentUser.balance += 1;
+            currentUser.dailyChecks.push(today);
+            saveData();
+            initUserUI();
+            alert("আপনি ১ টাকা বোনাস পেয়েছেন!");
+        }
+
+        // --- Premium Spin ---
+        const canvas = document.getElementById('wheel-canvas');
+        const ctx = canvas.getContext('2d');
+        let currentRotation = 0;
+
+        function drawWheel() {
+            const slices = wheelValues.length;
+            const arc = (Math.PI * 2) / slices;
+            wheelValues.forEach((val, i) => {
+                ctx.beginPath();
+                ctx.fillStyle = i % 2 === 0 ? '#1e293b' : '#3b82f6';
+                ctx.moveTo(160, 160);
+                ctx.arc(160, 160, 150, i * arc, (i + 1) * arc);
+                ctx.fill();
+                ctx.save();
+                ctx.translate(160, 160);
+                ctx.rotate(i * arc + arc/2);
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 20px Orbitron";
+                ctx.fillText(val, 90, 10);
+                ctx.restore();
+            });
+        }
+        drawWheel();
+
+        function startSpin() {
+            if(currentUser.balance < 15) return alert("পর্যাপ্ত কয়েন নেই! (১৫ কয়েন লাগবে)");
+            currentUser.balance -= 15;
+            const btn = document.getElementById('spin-start-btn');
+            btn.disabled = true;
+            
+            const randomExtra = Math.floor(Math.random() * 360);
+            currentRotation += (1800 + randomExtra); 
+            canvas.style.transition = "transform 4s cubic-bezier(0.15, 0, 0.15, 1)";
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                const actualDeg = currentRotation % 360;
+                const sliceSize = 360 / wheelValues.length;
+                const index = Math.floor(((360 - actualDeg) % 360) / sliceSize);
+                const win = wheelValues[index];
+                
+                currentUser.balance += win;
+                currentUser.spinCount++;
+                saveData();
+                initUserUI();
+                alert(`আপনি ${win} কয়েন জিতেছেন!`);
+                btn.disabled = false;
+            }, 4000);
+        }
+
+        // --- Withdraw Logic (Fixed Message System) ---
+        function selectMethod(method) {
+            selectedWithdrawMethod = method;
+            document.getElementById('withdraw-form').classList.remove('hidden');
+            document.getElementById('selected-method-title').innerText = method + " Form";
+        }
+
+        function processWithdraw() {
+            const num = document.getElementById('wd-number').value;
+            const amt = parseInt(document.getElementById('wd-amount').value);
+
+            if(amt < 250 || currentUser.balance < 250) return alert("আপনার পর্যাপ্ত ব্যালেন্স নেই ⚔️");
+            if(!num || !amt) return alert("সঠিক তথ্য দিন!");
+
+            const req = {
+                uid: currentUser.uid,
+                phone: currentUser.phone,
+                method: selectedWithdrawMethod,
+                number: num,
+                amount: amt,
+                time: new Date().toLocaleString()
+            };
+
+            withdrawRequests.push(req);
+            currentUser.balance -= amt;
+            saveData();
+            initUserUI();
+            alert("রিকোয়েস্ট এডমিনের কাছে পাঠানো হয়েছে!");
+            document.getElementById('withdraw-form').classList.add('hidden');
+        }
+
+        // --- Admin Functions ---
+        function showAdminPrompt() {
+            const phone = prompt("Admin Number:");
+            const pass = prompt("Admin Password:");
+            if(phone === '8899' && pass === '888999000') {
+                showPage('admin-sec');
+            } else { alert("এক্সেস ডিনাইড!"); }
+        }
+
+        function renderAdminUsers() {
+            const list = document.getElementById('admin-user-list');
+            list.innerHTML = '';
+            users.forEach(u => {
+                list.innerHTML += `
+                    <div class="bg-black/40 p-3 rounded-2xl flex justify-between items-center text-[10px] border border-white/5">
+                        <span>UID: ${u.uid} | ${u.phone} | Bal: ${u.balance}</span>
+                        <button onclick="toggleBlock(${u.uid})" class="bg-${u.isBlocked ? 'green':'red'}-600 px-2 py-1 rounded">${u.isBlocked ? 'Unblock':'Block'}</button>
+                    </div>
+                `;
+            });
+        }
+
+        function renderWithdrawRequests() {
+            const list = document.getElementById('admin-withdraw-list');
+            if(withdrawRequests.length === 0) {
+                list.innerHTML = `<p class="text-gray-500 text-xs text-center py-4">No pending requests</p>`;
+                return;
+            }
+            list.innerHTML = '';
+            withdrawRequests.forEach((r, i) => {
+                list.innerHTML += `
+                    <div class="bg-blue-600/10 p-4 rounded-2xl border border-blue-500/20 text-[11px] space-y-1">
+                        <p class="font-bold text-blue-400">UID: ${r.uid} | Method: ${r.method}</p>
+                        <p>Number: ${r.number} | Amount: ${r.amount} TK</p>
+                        <p class="text-[9px] text-gray-500">${r.time}</p>
+                        <button onclick="deleteReq(${i})" class="w-full bg-green-600 mt-2 py-1 rounded-lg font-bold">MARK DONE</button>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteReq(index) {
+            withdrawRequests.splice(index, 1);
+            saveData();
+            renderWithdrawRequests();
+            alert("Request Cleared!");
+        }
+
+        function toggleBlock(uid) {
+            let u = users.find(x => x.uid == uid);
+            u.isBlocked = !u.isBlocked;
+            saveData();
+            renderAdminUsers();
+        }
+
+        function modBalance(type) {
+            const uid = document.getElementById('adm-uid').value;
+            const amt = parseInt(document.getElementById('adm-amount').value);
+            let user = users.find(u => u.uid == uid);
+            if(user && amt) {
+                user.balance = type === 'plus' ? user.balance + amt : user.balance - amt;
+                saveData();
+                renderAdminUsers();
+                alert("Balance Updated!");
+            }
+        }
+
+        function sendNotice() {
+            const msg = document.getElementById('adm-msg').value;
+            localStorage.setItem('tpb_global_msg', msg);
+            alert("Notice Sent!");
+        }
+
+        // --- Utils ---
+        function saveData() {
+            localStorage.setItem('tpb_users_v2', JSON.stringify(users));
+            localStorage.setItem('tpb_withdraws_v2', JSON.stringify(withdrawRequests));
+        }
+
+        function updateProfilePic(event) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                currentUser.avatar = reader.result;
+                saveData();
+                initUserUI();
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function copyRef() {
+            navigator.clipboard.writeText(currentUser.refCode);
+            alert("Refer code copied!");
+        }
+
+        function logout() { location.reload(); }
+
+        // Global Notice Checker
+        setInterval(() => {
+            const msg = localStorage.getItem('tpb_global_msg');
+            if(msg) {
+                const box = document.getElementById('admin-notice');
+                document.getElementById('notice-text').innerText = msg;
+                box.classList.remove('hidden');
+                setTimeout(() => {
+                    box.classList.add('hidden');
+                    localStorage.removeItem('tpb_global_msg');
+                }, 10000);
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
